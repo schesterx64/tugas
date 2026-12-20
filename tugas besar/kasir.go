@@ -7,14 +7,23 @@ type Barang struct {
 	harga float64
 }
 type Transaksi struct {
-	totalBelanja, totalDiskon, totalBayar, uangBayar, kembalian float64
+	totalBelanja, totalDiskon, persenDiskon, totalBayar, uangBayar, kembalian, minBelanja float64
 }
 type tabBelanja [NMAX]Barang
+
+func diskon(T *Transaksi) {
+	fmt.Print("Minimal belanja untuk mendapat diskon: Rp. ")
+	fmt.Scanln(&T.minBelanja)
+	fmt.Print("Persentase diskon: ")
+	fmt.Scanln(&T.persenDiskon)
+	T.persenDiskon = T.persenDiskon / 100.0
+}
 
 func inputBarang(T *tabBelanja, i *int) {
 	var konfirmasi string
 	for *i < NMAX {
-		fmt.Printf("\nBarang ke-%d\n", *i+1)
+		fmt.Println("------------------------------------")
+		fmt.Printf("Barang ke-%d\n", *i+1)
 		fmt.Print("Nama barang: ")
 		fmt.Scanln(&T[*i].nama)
 		fmt.Print("Harga: ")
@@ -33,20 +42,24 @@ func inputBarang(T *tabBelanja, i *int) {
 func hitungSubtotal(T tabBelanja, idx int) float64 {
 	return T[idx].harga * float64(T[idx].jumlah)
 }
-func hitungTotalBelanja(T tabBelanja, n int) float64 {
-	var total float64
+func hitungTotalBelanja(T tabBelanja, n int, t *Transaksi) {
+	t.totalBelanja = 0
 	for i := 0; i < n; i++ {
-		total += hitungSubtotal(T, i)
+		t.totalBelanja += hitungSubtotal(T, i)
 	}
-	return total
 }
-func hitungDiskon(totalBelanja float64) float64 {
-
+func hitungDiskon(T *Transaksi) {
+	if T.totalBelanja >= T.minBelanja {
+		T.totalDiskon = T.totalBelanja * T.persenDiskon
+	} else {
+		T.totalDiskon = 0
+	}
+	T.totalBayar = T.totalBelanja - T.totalDiskon
 } 
 func inputUangBayar(T *Transaksi) {
 	for {
 		fmt.Printf("\nTotal yang harus dibayarkan: Rp. %.2f\n", T.totalBayar)
-		fmt.Print("Uang bayar")
+		fmt.Print("Uang bayar: ")
 		fmt.Scanln(&T.uangBayar)
 
 		if T.uangBayar >= T.totalBayar {
@@ -57,7 +70,7 @@ func inputUangBayar(T *Transaksi) {
 	}
 }
 func cetakStruk(T tabBelanja, n int, t Transaksi) {
-	fmt.Println("========= STRUK PEMBAYARAN =========")
+	fmt.Println("\n========= STRUK PEMBAYARAN =========")
 	for i := 0; i < n; i++ {
 		subtotal := hitungSubtotal(T, i)
 		fmt.Printf(" %d. %s (Rp. %.2f x %d) = Rp. %.2f\n", i+1, T[i].nama, T[i].harga, T[i].jumlah, subtotal)
@@ -72,21 +85,20 @@ func cetakStruk(T tabBelanja, n int, t Transaksi) {
 }
 func main() {
 	var transaksiLain string
+	var dataTransaksi Transaksi
+	diskon(&dataTransaksi)
 	for {
 		var dataBelanja tabBelanja
-		var dataTransaksi Transaksi
 		var n int
 
 		inputBarang(&dataBelanja, &n)
-
-		dataTransaksi.totalBelanja = hitungTotalBelanja(dataBelanja, n)
-		dataTransaksi.totalDiskon = hitungDiskon(dataTransaksi.totalBelanja)
-		dataTransaksi.totalBayar = dataTransaksi.totalBelanja - dataTransaksi.totalDiskon
+		hitungTotalBelanja(dataBelanja, n, &dataTransaksi)
+		hitungDiskon(&dataTransaksi)
 		inputUangBayar(&dataTransaksi)
 
 		cetakStruk(dataBelanja, n, dataTransaksi)
 
-		fmt.Print("Apakah ada transaksi lagi? (y/n)")
+		fmt.Print("Apakah ada transaksi lagi? (y/n): ")
 		fmt.Scanln(&transaksiLain)
 		if transaksiLain != "Y" && transaksiLain != "y" {
 			break

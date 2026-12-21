@@ -1,6 +1,6 @@
 package main
 import "fmt"
-const NMAX int = 100000
+const NMAX int = 100
 type Barang struct {
 	nama string
 	jumlah int
@@ -10,6 +10,17 @@ type Transaksi struct {
 	totalBelanja, totalDiskon, persenDiskon, totalBayar, uangBayar, kembalian, minBelanja float64
 }
 type tabBelanja [NMAX]Barang
+type riwayatTransaksi struct {
+	id int
+	daftarBarang tabBelanja
+	jumlahBarang int
+	dataTransaksi Transaksi
+}
+type tabRiwayat [NMAX]riwayatTransaksi
+type daftarRiwayat struct {
+	data tabRiwayat
+	jumlahTransaksi int
+}
 
 func diskon(T *Transaksi) {
 	fmt.Print("Minimal belanja untuk mendapat diskon: Rp. ")
@@ -69,39 +80,80 @@ func inputUangBayar(T *Transaksi) {
 		fmt.Println("Uang kurang")
 	}
 }
-func cetakStruk(T tabBelanja, n int, t Transaksi) {
+func cetakStruk(R riwayatTransaksi) {
 	fmt.Println("\n========= STRUK PEMBAYARAN =========")
-	for i := 0; i < n; i++ {
-		subtotal := hitungSubtotal(T, i)
-		fmt.Printf(" %d. %s (Rp. %.2f x %d) = Rp. %.2f\n", i+1, T[i].nama, T[i].harga, T[i].jumlah, subtotal)
+	fmt.Printf("ID Transaksi  : %d\n", R.id)
+	for i := 0; i < R.jumlahBarang; i++ {
+		subtotal := hitungSubtotal(R.daftarBarang, i)
+		fmt.Printf(" %d. %s (Rp. %.2f x %d) = Rp. %.2f\n", i+1, R.daftarBarang[i].nama, R.daftarBarang[i].harga, R.daftarBarang[i].jumlah, subtotal)
 	}
 	fmt.Println("------------------------------------")
-	fmt.Printf("Total Belanja : Rp. %.2f\n", t.totalBelanja)
-	fmt.Printf("Total Diskon  : Rp. %.2f\n", t.totalDiskon)
-	fmt.Printf("Total Bayar   : Rp. %.2f\n", t.totalBayar)
-	fmt.Printf("Uang Bayar    : Rp. %.2f\n", t.uangBayar)
-	fmt.Printf("Kembalian     : Rp. %.2f\n", t.kembalian)
+	fmt.Printf("Total Belanja : Rp. %.2f\n", R.dataTransaksi.totalBelanja)
+	fmt.Printf("Total Diskon  : Rp. %.2f\n", R.dataTransaksi.totalDiskon)
+	fmt.Printf("Total Bayar   : Rp. %.2f\n", R.dataTransaksi.totalBayar)
+	fmt.Printf("Uang Bayar    : Rp. %.2f\n", R.dataTransaksi.uangBayar)
+	fmt.Printf("Kembalian     : Rp. %.2f\n", R.dataTransaksi.kembalian)
 	fmt.Println("=====================================")
+}
+func cariTransaksi(R daftarRiwayat, T riwayatTransaksi) int {
+	for i := 0; i < R.jumlahTransaksi; i++ {
+		if R.data[i].id == T.id {
+			return i
+		}
+	}
+	return -1
 }
 func main() {
 	var transaksiLain string
 	var dataTransaksi Transaksi
+	var riwayat daftarRiwayat
+	var cariID string
+
 	diskon(&dataTransaksi)
 	for {
 		var dataBelanja tabBelanja
 		var n int
+		idBaru := riwayat.jumlahTransaksi + 1
 
+		fmt.Printf("\n--- Transaksi Baru (ID: %d) ---\n", idBaru)
 		inputBarang(&dataBelanja, &n)
 		hitungTotalBelanja(dataBelanja, n, &dataTransaksi)
 		hitungDiskon(&dataTransaksi)
 		inputUangBayar(&dataTransaksi)
 
-		cetakStruk(dataBelanja, n, dataTransaksi)
+		transaksiBaru := riwayatTransaksi {
+			id: idBaru,
+			daftarBarang: dataBelanja,
+			jumlahBarang: n,
+			dataTransaksi: dataTransaksi,
+		}
+		riwayat.data[riwayat.jumlahTransaksi] = transaksiBaru
+		riwayat.jumlahTransaksi++
+
+		cetakStruk(transaksiBaru)
 
 		fmt.Print("Apakah ada transaksi lagi? (y/n): ")
 		fmt.Scanln(&transaksiLain)
 		if transaksiLain != "Y" && transaksiLain != "y" {
 			break
+		}
+	}
+	for {
+		fmt.Print("Cari transaksi? (y/n): ")
+		fmt.Scanln(&cariID)
+		if cariID != "Y" && cariID != "y" {
+			break
+		}
+
+		var ID riwayatTransaksi
+		fmt.Print("ID transaksi yang dicari: ")
+		fmt.Scanln(&ID.id)
+
+		idx := cariTransaksi(riwayat, ID)
+		if idx != -1 {
+			cetakStruk(riwayat.data[idx])
+		} else {
+			fmt.Println("ID transaksi tidak ditemukan")
 		}
 	}
 	fmt.Println("Program selesai")

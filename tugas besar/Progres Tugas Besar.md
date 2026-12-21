@@ -1,5 +1,5 @@
-# <h1 align="center"> Progres Tugas Besar</h>
-#### <h4 align="center"> Group J</h>
+<h1 align="center"> Progres Tugas Besar</h1>
+<h4 align="center"> Group J</h4>
 
 ### Anggota Kelompok
 1. Zeda Briyan Dinillah - 109092600014
@@ -10,7 +10,7 @@
 Program ini adalah suatu sistem aplikasi kasir atau pencatatan transaksi penjualan (_Point of Sales_) sederhana. 
 
 ### Tujuan
-Tujuan sistem ini adalah untuk mengotomatisasi proses perhitungan transaksi penjualan kasir, mulai dari pendataan, penrhitungan nominal belanja, validasi pembayaran, hingga pencetakan struk secara akurat.
+Tujuan sistem ini adalah untuk mengotomatisasi proses perhitungan transaksi penjualan kasir, mulai dari pendataan, perhitungan nominal belanja, validasi pembayaran, hingga pencetakan struk dan pencarian riwayat berdasarkan ID secara akurat.
 
 ### Flowchart
 ![Flowchart](./alpro%20grup%20j%20revisi.drawio.svg)
